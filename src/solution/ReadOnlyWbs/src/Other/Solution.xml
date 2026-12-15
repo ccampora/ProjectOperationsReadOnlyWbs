@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.1.0.643" SolutionPackageVersion="9.1" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>ReadOnlyProjectWbs</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Read-only Project WBS" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Reusable read-only WBS component for Dynamics 365 Project Operations." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.23</Version>
+    <Managed>2</Managed>
+    <Publisher>
+      <UniqueName>ReusableComponents</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Reusable Components" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="Reusable Power Apps components." languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true" />
+      <SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>rwbs</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>72701</CustomizationOptionValuePrefix>
+      <Addresses />
+    </Publisher>
+    <RootComponents />
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

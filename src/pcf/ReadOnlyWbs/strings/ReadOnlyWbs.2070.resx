@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="ControlName" xml:space="preserve">
+    <value>WBS do projeto só de leitura</value>
+  </data>
+  <data name="ControlDescription" xml:space="preserve">
+    <value>Hierarquia acessível de tarefas do projeto só de leitura, utilizando o acesso do utilizador atual ao Dataverse.</value>
+  </data>
+  <data name="ProjectId" xml:space="preserve">
+    <value>ID do projeto</value>
+  </data>
+  <data name="ProjectIdDescription" xml:space="preserve">
+    <value>Configure esta entrada com a coluna de ID primária do projeto. Não a associe ao nome de um projeto nem a um ID de teste fixo.</value>
+  </data>
+  <data name="HostField" xml:space="preserve">
+    <value>Campo anfitrião (opcional)</value>
+  </data>
+  <data name="HostFieldDescription" xml:space="preserve">
+    <value>Campo de texto opcional apenas para alojamento do formulário; este controlo nunca o lê, altera ou devolve.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Estrutura analítica do trabalho</value>
+  </data>
+  <data name="Grid" xml:space="preserve">
+    <value>Grelha</value>
+  </data>
+  <data name="Board" xml:space="preserve">
+    <value>Quadro</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Linha cronológica</value>
+  </data>
+  <data name="Charts" xml:space="preserve">
+    <value>Gráficos</value>
+  </data>
+  <data name="People" xml:space="preserve">
+    <value>Pessoas</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Só de leitura</value>
+  </data>
+  <data name="ProjectViews" xml:space="preserve">
+    <value>Vistas do projeto</value>
+  </data>
+  <data name="RowNumber" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="TaskName" xml:space="preserve">
+    <value>Nome da tarefa</value>
+  </data>
+  <data name="QuickLook" xml:space="preserve">
+    <value>Vista rápida</value>
+  </data>
+  <data name="AssignedTo" xml:space="preserve">
+    <value>Atribuído a</value>
+  </data>
+  <data name="DependsOn" xml:space="preserve">
+    <value>Depende de</value>
+  </data>
+  <data name="AddColumn" xml:space="preserve">
+    <value>Adicionar coluna</value>
+  </data>
+  <data name="ChooseColumns" xml:space="preserve">
+    <value>Escolher colunas visíveis</value>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioridade</value>
+  </data>
+  <data name="Bucket" xml:space="preserve">
+    <value>Bloco</value>
+  </data>
+  <data name="Labels" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="PercentComplete" xml:space="preserve">
+    <value>% concluído</value>
+  </data>
+  <data name="Dependents" xml:space="preserve">
+    <value>Tarefas dependentes (sucessoras)</value>
+  </data>
+  <data name="Goal" xml:space="preserve">
+    <value>Objetivo</value>
+  </data>
+  <data name="EffortCompleted" xml:space="preserve">
+    <value>Trabalho concluído</value>
+  </data>
+  <data name="EffortRemaining" xml:space="preserve">
+    <value>Trabalho restante</value>
+  </data>
+  <data name="EffortEstimate" xml:space="preserve">
+    <value>Estimativa de trabalho na conclusão</value>
+  </data>
+  <data name="ScheduleVariance" xml:space="preserve">
+    <value>Variação da agenda</value>
+  </data>
+  <data name="ScheduleVarianceNotice" xml:space="preserve">
+    <value>Variação do trabalho registado em horas, não atraso de datas. Não é recalculada qualquer previsão.</value>
+  </data>
+  <data name="BlockDelete" xml:space="preserve">
+    <value>Bloquear eliminação</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="PriorityUrgent" xml:space="preserve">
+    <value>Urgente</value>
+  </data>
+  <data name="PriorityImportant" xml:space="preserve">
+    <value>Importante</value>
+  </data>
+  <data name="PriorityMedium" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Baixa</value>
+  </data>
+  <data name="PriorityUnknown" xml:space="preserve">
+    <value>{0} (prioridade não reconhecida)</value>
+  </data>
+  <data name="LabelsUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente algumas etiquetas de tarefas (permissões, ligação ou referências em falta).</value>
+  </data>
+  <data name="GoalsUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente alguns objetivos de tarefas (permissões, ligação ou referências em falta).</value>
+  </data>
+  <data name="LabelsUnavailableShort" xml:space="preserve">
+    <value>Etiquetas indisponíveis</value>
+  </data>
+  <data name="GoalsUnavailableShort" xml:space="preserve">
+    <value>Objetivos indisponíveis</value>
+  </data>
+  <data name="SuccessorUnavailable" xml:space="preserve">
+    <value>Tarefa dependente indisponível</value>
+  </data>
+  <data name="DependentsUnavailableShort" xml:space="preserve">
+    <value>Tarefas dependentes indisponíveis</value>
+  </data>
+  <data name="TimelineDependencies" xml:space="preserve">
+    <value>Linhas de dependência de tarefas só de leitura</value>
+  </data>
+  <data name="DependencyFromTo" xml:space="preserve">
+    <value>{0} para {1} ({2})</value>
+  </data>
+  <data name="TimelineSplitter" xml:space="preserve">
+    <value>Redimensionar a grelha lateral da linha cronológica</value>
+  </data>
+  <data name="TimelineZoomSlider" xml:space="preserve">
+    <value>Controlo de deslize do zoom</value>
+  </data>
+  <data name="GoToDate" xml:space="preserve">
+    <value>Ir para a data</value>
+  </data>
+  <data name="CalendarDate" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="PreviousMonth" xml:space="preserve">
+    <value>Ir para o mês anterior</value>
+  </data>
+  <data name="NextMonth" xml:space="preserve">
+    <value>Ir para o mês seguinte</value>
+  </data>
+  <data name="Month0" xml:space="preserve">
+    <value>janeiro</value>
+  </data>
+  <data name="Month1" xml:space="preserve">
+    <value>fevereiro</value>
+  </data>
+  <data name="Month2" xml:space="preserve">
+    <value>março</value>
+  </data>
+  <data name="Month3" xml:space="preserve">
+    <value>abril</value>
+  </data>
+  <data name="Month4" xml:space="preserve">
+    <value>maio</value>
+  </data>
+  <data name="Month5" xml:space="preserve">
+    <value>junho</value>
+  </data>
+  <data name="Month6" xml:space="preserve">
+    <value>julho</value>
+  </data>
+  <data name="Month7" xml:space="preserve">
+    <value>agosto</value>
+  </data>
+  <data name="Month8" xml:space="preserve">
+    <value>setembro</value>
+  </data>
+  <data name="Month9" xml:space="preserve">
+    <value>outubro</value>
+  </data>
+  <data name="Month10" xml:space="preserve">
+    <value>novembro</value>
+  </data>
+  <data name="Month11" xml:space="preserve">
+    <value>dezembro</value>
+  </data>
+  <data name="Weekday0" xml:space="preserve">
+    <value>dom</value>
+  </data>
+  <data name="Weekday1" xml:space="preserve">
+    <value>seg</value>
+  </data>
+  <data name="Weekday2" xml:space="preserve">
+    <value>ter</value>
+  </data>
+  <data name="Weekday3" xml:space="preserve">
+    <value>qua</value>
+  </data>
+  <data name="Weekday4" xml:space="preserve">
+    <value>qui</value>
+  </data>
+  <data name="Weekday5" xml:space="preserve">
+    <value>sex</value>
+  </data>
+  <data name="Weekday6" xml:space="preserve">
+    <value>sáb</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="FilterTasks" xml:space="preserve">
+    <value>Filtrar tarefas</value>
+  </data>
+  <data name="FilterKeyword" xml:space="preserve">
+    <value>Filtrar por palavra-chave</value>
+  </data>
+  <data name="CloseFilters" xml:space="preserve">
+    <value>Fechar painel</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Limpar tudo</value>
+  </data>
+  <data name="FilterGroup" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="FilterBuckets" xml:space="preserve">
+    <value>Blocos</value>
+  </data>
+  <data name="FinishDate" xml:space="preserve">
+    <value>Data de conclusão</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Hoje</value>
+  </data>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Amanhã</value>
+  </data>
+  <data name="ThisWeek" xml:space="preserve">
+    <value>Esta semana</value>
+  </data>
+  <data name="NextWeek" xml:space="preserve">
+    <value>Próxima semana</value>
+  </data>
+  <data name="Future" xml:space="preserve">
+    <value>Futuro</value>
+  </data>
+  <data name="NoDate" xml:space="preserve">
+    <value>Sem data</value>
+  </data>
+  <data name="CriticalPath" xml:space="preserve">
+    <value>Caminho crítico</value>
+  </data>
+  <data name="ShowCriticalPath" xml:space="preserve">
+    <value>Mostrar caminho crítico</value>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>Crítico</value>
+  </data>
+  <data name="NoFilterValues" xml:space="preserve">
+    <value>Sem valores legíveis</value>
+  </data>
+  <data name="FilterConvention" xml:space="preserve">
+    <value>As opções dentro de uma secção são combinadas com OR; as secções e a palavra-chave são combinadas com AND. As tarefas ancestrais são mantidas como contexto. Futuro significa depois da próxima semana. O caminho crítico utiliza a sinalização registada; não é calculado qualquer planeamento.</value>
+  </data>
+  <data name="BucketsUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente os blocos do projeto (permissões ou ligação). Os agrupamentos por bloco poderão estar indisponíveis.</value>
+  </data>
+  <data name="BoardView" xml:space="preserve">
+    <value>Quadro</value>
+  </data>
+  <data name="TimelineView" xml:space="preserve">
+    <value>Linha cronológica</value>
+  </data>
+  <data name="ChartsView" xml:space="preserve">
+    <value>Gráficos</value>
+  </data>
+  <data name="AssignmentsView" xml:space="preserve">
+    <value>Atribuições</value>
+  </data>
+  <data name="PeopleView" xml:space="preserve">
+    <value>Pessoas</value>
+  </data>
+  <data name="GoalsView" xml:space="preserve">
+    <value>Objetivos</value>
+  </data>
+  <data name="NoGoals" xml:space="preserve">
+    <value>Não foram encontrados objetivos acessíveis para este projeto.</value>
+  </data>
+  <data name="UnnamedGoal" xml:space="preserve">
+    <value>Objetivo sem nome</value>
+  </data>
+  <data name="GoalStatus" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="GoalLinkedTasks" xml:space="preserve">
+    <value>Tarefas ligadas ({0})</value>
+  </data>
+  <data name="GoalLinkedTasksPartial" xml:space="preserve">
+    <value>Tarefas ligadas (pelo menos {0}; algumas ligações indisponíveis)</value>
+  </data>
+  <data name="GoalNotStarted" xml:space="preserve">
+    <value>Não iniciado</value>
+  </data>
+  <data name="GoalOnTrack" xml:space="preserve">
+    <value>Dentro do previsto</value>
+  </data>
+  <data name="GoalBehind" xml:space="preserve">
+    <value>Atrasado</value>
+  </data>
+  <data name="GoalAtRisk" xml:space="preserve">
+    <value>Em risco</value>
+  </data>
+  <data name="GoalClosed" xml:space="preserve">
+    <value>Fechado</value>
+  </data>
+  <data name="GoalPostponed" xml:space="preserve">
+    <value>Adiado</value>
+  </data>
+  <data name="GoalUnknown" xml:space="preserve">
+    <value>Desconhecido</value>
+  </data>
+  <data name="GoalReopened" xml:space="preserve">
+    <value>Reaberto</value>
+  </data>
+  <data name="GoalUnknownValue" xml:space="preserve">
+    <value>Desconhecido ({0})</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Alta</value>
+  </data>
+  <data name="NoBucket" xml:space="preserve">
+    <value>Sem bloco</value>
+  </data>
+  <data name="BucketUnavailable" xml:space="preserve">
+    <value>Bloco indisponível</value>
+  </data>
+  <data name="NotStarted" xml:space="preserve">
+    <value>Não iniciado</value>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>Em curso</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="Late" xml:space="preserve">
+    <value>Atrasado</value>
+  </data>
+  <data name="StatusUnknown" xml:space="preserve">
+    <value>Estado indisponível</value>
+  </data>
+  <data name="DatesMissing" xml:space="preserve">
+    <value>Data de início ou de conclusão em falta</value>
+  </data>
+  <data name="DatesInvalid" xml:space="preserve">
+    <value>Intervalo de datas inválido</value>
+  </data>
+  <data name="TimelineNoDates" xml:space="preserve">
+    <value>Não existem datas válidas de tarefas para apresentar.</value>
+  </data>
+  <data name="TimelineZoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="ZoomDay" xml:space="preserve">
+    <value>Dia</value>
+  </data>
+  <data name="ZoomWeek" xml:space="preserve">
+    <value>Semana</value>
+  </data>
+  <data name="ZoomMonth" xml:space="preserve">
+    <value>Mês</value>
+  </data>
+  <data name="TimelineBar" xml:space="preserve">
+    <value>{0}, de {1} a {2}</value>
+  </data>
+  <data name="StatusChart" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="BucketChart" xml:space="preserve">
+    <value>Tarefas por bloco</value>
+  </data>
+  <data name="EffortChart" xml:space="preserve">
+    <value>Trabalho por pessoa</value>
+  </data>
+  <data name="EffortBasis" xml:space="preserve">
+    <value>O esforço das atribuições é somado conforme foi registado; o trabalho das tarefas não atribuídas é apresentado separadamente. Os totais parciais são assinalados.</value>
+  </data>
+  <data name="PartialEffort" xml:space="preserve">
+    <value>{0} (parcial)</value>
+  </data>
+  <data name="NoAssignments" xml:space="preserve">
+    <value>Sem atribuições</value>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Pessoa</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Tarefas</value>
+  </data>
+  <data name="NoTimephasedData" xml:space="preserve">
+    <value>Os dados de atribuição faseados no tempo estão indisponíveis; o trabalho diário não é apresentado.</value>
+  </data>
+  <data name="PeopleIncomplete" xml:space="preserve">
+    <value>Não foi possível resolver algumas pessoas ou atribuições.</value>
+  </data>
+  <data name="PeopleUnavailable" xml:space="preserve">
+    <value>As pessoas estão indisponíveis.</value>
+  </data>
+  <data name="NoPeople" xml:space="preserve">
+    <value>Sem pessoas</value>
+  </data>
+  <data name="PersonCounts" xml:space="preserve">
+    <value>{0} incompletas, {1} atrasadas, {2} estado indisponível</value>
+  </data>
+  <data name="LateConvention" xml:space="preserve">
+    <value>As tarefas incompletas só estão atrasadas quando a data de conclusão ocorreu há mais de 24 horas.</value>
+  </data>
+  <data name="UnresolvedAssignment" xml:space="preserve">
+    <value>Atribuição não resolvida</value>
+  </data>
+  <data name="WorkUnavailable" xml:space="preserve">
+    <value>Alguns perfis de trabalho planeado das atribuições estão em falta ou são inválidos. O trabalho diário não está disponível para essas atribuições; os totais são parciais, não zero.</value>
+  </data>
+  <data name="AssignmentContourConvention" xml:space="preserve">
+    <value>O trabalho é apresentado no dia de início de cada intervalo registado; os intervalos não são divididos.</value>
+  </data>
+  <data name="AssignmentDaily" xml:space="preserve">
+    <value>Diária</value>
+  </data>
+  <data name="AssignmentWeekly" xml:space="preserve">
+    <value>Semanal</value>
+  </data>
+  <data name="AssignmentDateRange" xml:space="preserve">
+    <value>{0} - {1}</value>
+  </data>
+  <data name="AssignmentMissingTask" xml:space="preserve">
+    <value>Algumas atribuições não têm uma tarefa acessível e não são apresentadas.</value>
+  </data>
+  <data name="AssignmentNext" xml:space="preserve">
+    <value>Período seguinte</value>
+  </data>
+  <data name="AssignmentPrevious" xml:space="preserve">
+    <value>Período anterior</value>
+  </data>
+  <data name="AssignmentScale" xml:space="preserve">
+    <value>Escala</value>
+  </data>
+  <data name="AssignmentTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="ExpandAssignmentGroup" xml:space="preserve">
+    <value>Expandir {0}</value>
+  </data>
+  <data name="CollapseAssignmentGroup" xml:space="preserve">
+    <value>Fechar {0}</value>
+  </data>
+  <data name="OutlineNumber" xml:space="preserve">
+    <value>Número de destaque</value>
+  </data>
+  <data name="AssignmentStatusUnknown" xml:space="preserve">
+    <value>Estado da atribuição indisponível</value>
+  </data>
+  <data name="TasksLeft" xml:space="preserve">
+    <value>{0} tarefas restantes</value>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>{0} dia</value>
+  </data>
+  <data name="Incomplete" xml:space="preserve">
+    <value>Incompleta</value>
+  </data>
+  <data name="AssignmentHoursConvention" xml:space="preserve">
+    <value>Os valores faseados no tempo são horas; as células em branco significam zero trabalho registado, não dados em falta.</value>
+  </data>
+  <data name="ReadOnlyNotice" xml:space="preserve">
+    <value>Só de leitura. Os dados estão limitados às permissões atuais do Dataverse. Não são efetuadas alterações à agenda.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>A carregar as tarefas do projeto e os dados relacionados…</value>
+  </data>
+  <data name="ConfigureProject" xml:space="preserve">
+    <value>É necessário um ID de projeto guardado. Configure a entrada ID do projeto com a coluna de ID primária do projeto.</value>
+  </data>
+  <data name="ProjectFailed" xml:space="preserve">
+    <value>Não foi possível ler o projeto. Verifique a ligação, o ID do projeto e as permissões de acesso e, em seguida, tente novamente.</value>
+  </data>
+  <data name="TasksFailed" xml:space="preserve">
+    <value>Não foi possível ler completamente as tarefas do projeto. Não é apresentada uma hierarquia parcial de tarefas. Verifique a ligação e o acesso às tarefas e, em seguida, tente novamente.</value>
+  </data>
+  <data name="PaginationFailed" xml:space="preserve">
+    <value>Não foi possível concluir a paginação dos dados.</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Algumas informações requerem atenção</value>
+  </data>
+  <data name="AssignmentsUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente as atribuições (permissões ou ligação). A informação sobre atribuições está indisponível, não significa que não existam atribuições.</value>
+  </data>
+  <data name="TeamsUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente as equipas do projeto (permissões ou ligação). Os nomes dos recursos baseados em equipas poderão estar indisponíveis.</value>
+  </data>
+  <data name="DependenciesUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente as dependências (permissões ou ligação). A informação sobre predecessores está indisponível, não vazia.</value>
+  </data>
+  <data name="ResourcesUnavailable" xml:space="preserve">
+    <value>Não foi possível ler completamente os nomes dos recursos referenciados (permissões ou ligação). Alguns nomes estão indisponíveis.</value>
+  </data>
+  <data name="AssignmentsUnavailableShort" xml:space="preserve">
+    <value>Atribuições indisponíveis</value>
+  </data>
+  <data name="DependenciesUnavailableShort" xml:space="preserve">
+    <value>Predecessores indisponíveis</value>
+  </data>
+  <data name="ResourceUnavailable" xml:space="preserve">
+    <value>Recurso indisponível</value>
+  </data>
+  <data name="TeamUnavailable" xml:space="preserve">
+    <value>Equipa indisponível</value>
+  </data>
+  <data name="PredecessorUnavailable" xml:space="preserve">
+    <value>Predecessor indisponível</value>
+  </data>
+  <data name="MissingParent" xml:space="preserve">
+    <value>Uma tarefa principal está em falta ou inacessível. As respetivas tarefas subordinadas visíveis são apresentadas como raízes.</value>
+  </data>
+  <data name="Cycle" xml:space="preserve">
+    <value>Uma relação principal cíclica foi corrigida para apresentação ao promover uma tarefa determinística a raiz.</value>
+  </data>
+  <data name="DuplicateTask" xml:space="preserve">
+    <value>Foram encontrados registos de tarefas duplicados e apresentados apenas uma vez.</value>
+  </data>
+  <data name="SummaryWithoutChildren" xml:space="preserve">
+    <value>Uma tarefa de resumo não tem tarefas subordinadas acessíveis. Algumas tarefas subordinadas poderão estar indisponíveis.</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Pesquisar tarefas</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Nome, descrição ou número WBS</value>
+  </data>
+  <data name="SearchReveals" xml:space="preserve">
+    <value>As tarefas correspondentes e os respetivos antecessores são expandidos durante a pesquisa.</value>
+  </data>
+  <data name="ExpandAll" xml:space="preserve">
+    <value>Expandir tudo</value>
+  </data>
+  <data name="CollapseAll" xml:space="preserve">
+    <value>Fechar tudo</value>
+  </data>
+  <data name="ExpandTask" xml:space="preserve">
+    <value>Expandir {0}</value>
+  </data>
+  <data name="CollapseTask" xml:space="preserve">
+    <value>Fechar {0}</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Nível {0}.</value>
+  </data>
+  <data name="TaskCount" xml:space="preserve">
+    <value>{0} de {1} tarefas apresentadas.</value>
+  </data>
+  <data name="NoTasks" xml:space="preserve">
+    <value>Não foram encontradas tarefas acessíveis para este projeto.</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Nenhuma tarefa corresponde à pesquisa.</value>
+  </data>
+  <data name="TableRegion" xml:space="preserve">
+    <value>Tarefas do projeto. Desloque para ver linhas e colunas adicionais. Utilize Tab para aceder aos botões de expandir e fechar.</value>
+  </data>
+  <data name="Wbs" xml:space="preserve">
+    <value>WBS</value>
+  </data>
+  <data name="Task" xml:space="preserve">
+    <value>Tarefa</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="Finish" xml:space="preserve">
+    <value>Conclusão</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duração</value>
+  </data>
+  <data name="Effort" xml:space="preserve">
+    <value>Trabalho</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Progresso</value>
+  </data>
+  <data name="Assignments" xml:space="preserve">
+    <value>Atribuições</value>
+  </data>
+  <data name="Predecessors" xml:space="preserve">
+    <value>Predecessores</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>Indisponível</value>
+  </data>
+  <data name="DateFormatFailed" xml:space="preserve">
+    <value>Falha ao formatar a data</value>
+  </data>
+  <data name="UnnamedProject" xml:space="preserve">
+    <value>Projeto sem nome</value>
+  </data>
+  <data name="UnnamedTask" xml:space="preserve">
+    <value>Tarefa sem nome</value>
+  </data>
+  <data name="UnnamedAssignment" xml:space="preserve">
+    <value>Atribuição sem recurso</value>
+  </data>
+  <data name="Unassigned" xml:space="preserve">
+    <value>Não atribuída</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>{0} dias</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} horas</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="LagSeconds" xml:space="preserve">
+    <value>atraso de {0} segundos</value>
+  </data>
+  <data name="UnknownLink" xml:space="preserve">
+    <value>Tipo de dependência desconhecido</value>
+  </data>
+  <data name="FS" xml:space="preserve">
+    <value>FS</value>
+  </data>
+  <data name="SS" xml:space="preserve">
+    <value>SS</value>
+  </data>
+  <data name="FF" xml:space="preserve">
+    <value>FF</value>
+  </data>
+  <data name="SF" xml:space="preserve">
+    <value>SF</value>
+  </data>
+</root>

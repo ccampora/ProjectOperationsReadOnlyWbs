@@ -1,0 +1,15 @@
+node_modules/
+out/
+bin/
+obj/
+build/
+dist/
+coverage/
+*.pcfproj.user
+*.cdsproj.user
+.env
+.env.*
+!.env.example
+*.log
+*.binlog
+docs/*-results.json
