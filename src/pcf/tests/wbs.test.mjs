@@ -63,10 +63,18 @@ function deferred() {
     const promise = new Promise(done => { resolve = done; });
     return { promise, resolve };
 }
-function renderTable(data) {
+function renderTable(data, props = {}) {
     let tree;
-    Renderer.act(() => { tree = Renderer.create(React.createElement(TaskTable, { data, t, format, refresh() {} })); });
+    Renderer.act(() => { tree = Renderer.create(React.createElement(TaskTable, { data, t, format, refresh() {}, ...props })); });
     return tree;
+}
+function browserStorage(context, storage) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+    context.after(() => {
+        if (original) Object.defineProperty(globalThis, "localStorage", original);
+        else delete globalThis.localStorage;
+    });
 }
 const serialize = tree => JSON.stringify(tree.toJSON());
 const button = (tree, label) => tree.root.findAllByType("button").find(node => node.props["aria-label"] === label || node.children.includes(label));
@@ -573,7 +581,7 @@ test("control uses configured ID only, synchronously switches root, returns no o
         resources: { getString: key => strings.get(key) },
         mode: { trackContainerResize() {} },
         formatting: { formatDateShort: format.date, formatDecimal: format.number },
-        userSettings: { isRTL: false }
+        userSettings: { isRTL: false, userId: `{${id(1000).toUpperCase()}}` }
     };
     control.init(context, () => ++notifications, {});
     const first = control.updateView(context);
@@ -581,6 +589,12 @@ test("control uses configured ID only, synchronously switches root, returns no o
     context.parameters.projectId.raw = id(9002);
     const second = control.updateView(context);
     assert.notEqual(first.key, second.key);
+    assert.equal(first.props.columnStorageKey, second.props.columnStorageKey, "Layout is shared across projects");
+    assert.ok(first.props.columnStorageKey.endsWith(`:v1:${id(1000)}`));
+    const otherUser = control.updateView({ ...context, userSettings: { isRTL: false, userId: id(1001) } });
+    assert.notEqual(otherUser.key, second.key);
+    assert.notEqual(otherUser.props.columnStorageKey, second.props.columnStorageKey);
+    assert.equal(otherUser.props.loader, second.props.loader, "User layout scoping does not add data requests");
     assert.equal(second.props.loader.state.status, "loading");
     assert.deepEqual(control.getOutputs(), {});
     assert.equal(notifications, 0);
@@ -701,6 +715,197 @@ test("reads optional grid values and project-scoped label/goal links without inv
     const deniedGoals = await readProject(apiFor({ msdyn_projecttask: [rawTask(1)], msdyn_projecttasktogoal: new Error("403") }).api, projectId, () => true);
     assert.equal(deniedGoals.tasks[0].goalIds, undefined);
     assert.ok(deniedGoals.unavailable.has("Goals"));
+});
+
+test("grid column drag and keyboard moves keep headers, widths, cells and optional columns aligned", () => {
+    const tree = renderTable(fixture({ tasks: [task(1, undefined, { effort: 12, priority: 5 })] }));
+    const header = key => tree.root.findByType("thead").findAllByType("th").find(node =>
+        node.findAllByType("button").some(item => item.props["aria-label"] === t("MoveColumn", t(key))));
+    const order = () => tree.root.findByType("thead").findAllByType("th")
+        .map(node => node.findAllByType("button")[0]?.props["aria-label"]);
+    const drag = (source, target) => {
+        const dataTransfer = { setData() {}, effectAllowed: "", dropEffect: "" };
+        Renderer.act(() => header(source).props.onDragStart({ dataTransfer }));
+        const prevent = { count: 0 };
+        Renderer.act(() => header(target).props.onDragOver({ dataTransfer, preventDefault() { prevent.count++; } }));
+        assert.equal(prevent.count, 1);
+        Renderer.act(() => header(target).props.onDrop({ preventDefault() {} }));
+    };
+    drag("Effort", "TaskName");
+    assert.equal(order()[1], t("MoveColumn", t("Effort")));
+    const row = tree.root.findByType("tbody").findAllByType("tr")[0];
+    assert.deepEqual(row.children.slice(0, 3).map(node => node.type), ["td", "td", "th"]);
+    assert.equal(row.children[1].children.join(""), "12 hours");
+    assert.equal(tree.root.findAllByType("col")[1].props.style.width, 144);
+    Renderer.act(() => header("Effort").findByType("button").props.onKeyDown({
+        key: "ArrowLeft", altKey: true, preventDefault() {}, currentTarget: { closest: () => null }
+    }));
+    assert.equal(order()[0], t("MoveColumn", t("Effort")));
+    Renderer.act(() => tree.root.findByType(Menu).props.onCheckedValueChange({}, { name: "columns", checkedItems: ["Priority"] }));
+    drag("Priority", "TaskName");
+    const before = order();
+    Renderer.act(() => tree.root.findByType(Menu).props.onCheckedValueChange({}, { name: "columns", checkedItems: [] }));
+    Renderer.act(() => tree.root.findByType(Menu).props.onCheckedValueChange({}, { name: "columns", checkedItems: ["Priority"] }));
+    assert.deepEqual(order(), before);
+    Renderer.act(() => button(tree, "Board").props.onClick());
+    Renderer.act(() => button(tree, "Grid").props.onClick());
+    assert.deepEqual(order(), before);
+    Renderer.act(() => header("Effort").findByType("button").props.onKeyDown({
+        key: "ArrowLeft", altKey: true, preventDefault() {},
+        currentTarget: { closest: () => ({ getAttribute: () => "rtl" }) }
+    }));
+    assert.equal(order()[1], t("MoveColumn", t("Effort")));
+    const reordered = order();
+    Renderer.act(() => header("Effort").props.onDrop({ preventDefault() {} }));
+    assert.deepEqual(order(), reordered, "External drops must not reorder columns");
+    Renderer.act(() => tree.unmount());
+    const fresh = renderTable(fixture());
+    assert.equal(fresh.root.findByType("thead").findAllByType("th")[0].findByType("button").props["aria-label"],
+        t("MoveColumn", t("RowNumber")));
+    Renderer.act(() => fresh.unmount());
+});
+
+test("column order survives remounts and project changes without sharing another user's layout", context => {
+    const stored = new Map();
+    browserStorage(context, { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) });
+    const props = { columnStorageKey: "layout:user1" };
+    const order = tree => tree.root.findByType("thead").findAllByType("th")
+        .flatMap(node => node.findAllByType("button").map(item => item.props["aria-label"]));
+    const first = renderTable(fixture({ tasks: [task(1)] }), props);
+    const initial = order(first);
+    const handle = first.root.findByType("thead").findAllByType("th")[7].findByType("button");
+    Renderer.act(() => handle.props.onKeyDown({
+        key: "ArrowLeft", altKey: true, preventDefault() {}, currentTarget: { closest: () => null }
+    }));
+    const moved = order(first);
+    assert.equal(moved[6], t("MoveColumn", t("Effort")));
+    assert.notDeepEqual(moved, initial);
+    const saved = JSON.parse(stored.get(props.columnStorageKey));
+    assert.ok(saved.every(key => typeof key === "string"));
+    assert.equal(new Set(saved).size, saved.length);
+    assert.equal(saved[6], "Effort");
+    assert.doesNotMatch(stored.get(props.columnStorageKey), /Task 1|Synthetic project/);
+    Renderer.act(() => first.unmount());
+    const reopened = renderTable(fixture({ project: "Other project", tasks: [task(2)] }), props);
+    assert.deepEqual(order(reopened), moved);
+    assert.ok(!serialize(reopened).includes(t("ColumnOrderUnavailable")));
+    Renderer.act(() => reopened.unmount());
+    const otherUser = renderTable(fixture(), { columnStorageKey: "layout:user2" });
+    assert.deepEqual(order(otherUser), initial);
+    Renderer.act(() => otherUser.unmount());
+    stored.clear();
+    const cleared = renderTable(fixture(), props);
+    assert.deepEqual(order(cleared), initial);
+    Renderer.act(() => cleared.unmount());
+});
+
+test("saved column order migrates known identifiers and storage failures warn without disabling moves", context => {
+    let raw = JSON.stringify(["Effort", "RemovedColumn", "Effort", "TaskName", "Priority"]);
+    let failRead = false, failWrite = false;
+    browserStorage(context, {
+        getItem() { if (failRead) throw new Error("Storage blocked"); return raw; },
+        setItem(key, value) { if (failWrite) throw new Error("Quota exceeded"); raw = value; }
+    });
+    const props = { columnStorageKey: "layout:user1" };
+    const labels = tree => tree.root.findByType("thead").findAllByType("button").map(node => node.props["aria-label"]);
+    const migrated = renderTable(fixture(), props);
+    assert.deepEqual(labels(migrated).slice(0, 3), ["Effort", "TaskName", "RowNumber"].map(key => t("MoveColumn", t(key))));
+    assert.equal(migrated.root.findAllByType("col").length, 10, "New/missing base columns are appended");
+    Renderer.act(() => migrated.root.findByType(Menu).props.onCheckedValueChange({}, { name: "columns", checkedItems: ["Priority"] }));
+    assert.equal(labels(migrated)[2], t("MoveColumn", t("Priority")));
+    assert.equal(labels(migrated).filter(label => label === t("MoveColumn", t("Effort"))).length, 1);
+    Renderer.act(() => migrated.unmount());
+    for (const invalid of ["{", "null", "{}", '["Effort",5]']) {
+        raw = invalid;
+        const tree = renderTable(fixture(), props);
+        assert.ok(serialize(tree).includes(t("ColumnOrderUnavailable")));
+        assert.equal(labels(tree)[0], t("MoveColumn", t("RowNumber")));
+        Renderer.act(() => tree.unmount());
+    }
+    failRead = true;
+    failWrite = true;
+    const blocked = renderTable(fixture(), props);
+    assert.ok(serialize(blocked).includes(t("ColumnOrderUnavailable")));
+    const move = () => Renderer.act(() => blocked.root.findByType("thead").findAllByType("button")[1].props.onKeyDown({
+        key: "ArrowLeft", altKey: true, preventDefault() {}, currentTarget: { closest: () => null }
+    }));
+    move();
+    assert.equal(labels(blocked)[0], t("MoveColumn", t("TaskName")), "Reordering still works when storage fails");
+    assert.ok(serialize(blocked).includes(t("ColumnOrderUnavailable")));
+    failWrite = false;
+    move();
+    assert.ok(!serialize(blocked).includes(t("ColumnOrderUnavailable")), "A successful save clears the warning");
+    Renderer.act(() => blocked.unmount());
+});
+
+test("task details show recorded values, escape text, switch tasks and disclose unavailable data without editing", () => {
+    const data = fixture({
+        tasks: [task(1, undefined, {
+            description: "<script>unsafe()</script>", start: "2026-01-01", duration: 1,
+            progress: 0, effortCompleted: 0, effort: 8, effortRemaining: 8, labels: ["Release"]
+        }), task(2)],
+        unavailable: new Set(["Assignments", "Dependencies", "Buckets"])
+    });
+    const tree = renderTable(data);
+    const open = n => Renderer.act(() => button(tree, t("OpenTaskDetails", `Task ${n}`)).props.onClick({ currentTarget: null }));
+    open(1);
+    const panel = () => tree.root.findByProps({ className: "wbs-details-panel" });
+    const text = node => typeof node === "string" ? node : node.children.map(text).join("");
+    const values = () => new Map(panel().findAllByType("dt").map((node, index) =>
+        [node.props["aria-label"] ?? text(node), text(panel().findAllByType("dd")[index])]));
+    assert.equal(values().get(t("Description")), "<script>unsafe()</script>");
+    assert.equal(values().get(t("PercentComplete")), "0%");
+    assert.equal(values().get(t("EffortCompleted")), "0 hours");
+    assert.equal(values().get(t("AssignedTo")), t("AssignmentsUnavailableShort"));
+    assert.equal(panel().findByProps({ className: "wbs-details-dependencies" }).children.join(""), t("DependenciesUnavailableShort"));
+    assert.equal(values().get(t("Bucket")), t("BucketUnavailable"));
+    assert.equal(panel().findAllByType("script").length, 0);
+    assert.equal(panel().findAllByType("input").length, 0);
+    assert.equal(panel().findAllByType("select").length, 0);
+    assert.equal(panel().findAllByType("textarea").length, 0);
+    assert.ok(serialize(tree).includes(t("TaskDetailsUnsupported")));
+    open(2);
+    assert.equal(panel().findByType("h2").children.join(""), "Task 2");
+    assert.equal(values().get(t("PercentComplete")), t("NotAvailable"));
+    Renderer.act(() => panel().props.onKeyDown({ key: "Escape", preventDefault() {} }));
+    assert.equal(tree.root.findAllByProps({ className: "wbs-details-panel" }).length, 0);
+    open(1);
+    Renderer.act(() => button(tree, "Board").props.onClick());
+    assert.equal(tree.root.findAllByProps({ className: "wbs-details-panel" }).length, 0);
+    Renderer.act(() => tree.unmount());
+});
+
+test("task pane groups native-style schedule, effort and dependency fields without hiding recorded values", () => {
+    const tree = renderTable(fixture({
+        project: "Synthetic project",
+        tasks: [
+            task(1, undefined, { name: "Delivery", summary: true }),
+            task(2, 1, {
+                name: "Design", labels: ["Release", "Review"], effort: 12, effortCompleted: 3,
+                effortRemaining: 9, effortEstimate: 14, scheduleVariance: -2, blockDelete: false, goals: ["Launch"]
+            }),
+            task(3)
+        ],
+        dependencies: [{ predecessor: id(3), successor: id(2), type: 192350000 }]
+    }));
+    Renderer.act(() => button(tree, t("OpenTaskDetails", "Design")).props.onClick({ currentTarget: null }));
+    const panel = tree.root.findByProps({ className: "wbs-details-panel" });
+    assert.equal(panel.findByType("h2").children.join(""), "Design");
+    assert.equal(panel.findByProps({ className: "wbs-details-parent" }).children.join(""), "Delivery");
+    assert.deepEqual(panel.findAllByProps({ className: "wbs-details-label" }).map(node => node.children.join("")), ["Release", "Review"]);
+    const fields = panel.findAllByType("dl").find(node => node.props.className === "wbs-details-fields");
+    assert.deepEqual(fields.findAllByType("dt").map(node => node.children.join("")),
+        ["Start", "Finish", "Duration", "PercentComplete", "ScheduleVariance", "EstimatedEffort", "Bucket", "Priority"].map(key => t(key)));
+    const sections = panel.findAllByType("details");
+    assert.deepEqual(sections.map(node => node.findByType("summary").children.join("")), ["Effort", "DependsOn", "AdditionalDetails"].map(key => t(key)));
+    assert.ok(sections[0].props.open);
+    assert.ok(sections[1].props.open);
+    assert.ok(!sections[2].props.open);
+    assert.deepEqual(sections[0].findAllByType("dd").map(node => node.children.join("")), ["3 hours", "9 hours", "14 hours"],
+        "EAC must show the recorded estimate rather than a computed completed + remaining total");
+    assert.ok(panel.findByProps({ className: "wbs-details-dependencies" }).children.join("").includes("2 Task 3 (FS)"));
+    assert.ok(sections[2].findAllByType("dd").some(node => node.children.join("") === "Launch"));
+    Renderer.act(() => tree.unmount());
 });
 
 test("Add column selects and removes all twelve read-only columns with real values and dynamic spacer spans", () => {

@@ -223,4 +223,17 @@
   <data name="SS" xml:space="preserve"><value>SS</value></data>
   <data name="FF" xml:space="preserve"><value>FF</value></data>
   <data name="SF" xml:space="preserve"><value>SF</value></data>
+  <data name="MoveColumnHelp" xml:space="preserve"><value>Drag to reorder. With the header focused, use Alt+Left or Alt+Right.</value></data>
+  <data name="MoveColumn" xml:space="preserve"><value>Move column: {0}</value></data>
+  <data name="ColumnMoved" xml:space="preserve"><value>{0} moved to column {1}.</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="TaskDetails" xml:space="preserve"><value>Task details</value></data>
+  <data name="OpenTaskDetails" xml:space="preserve"><value>Open details for {0}</value></data>
+  <data name="CloseTaskDetails" xml:space="preserve"><value>Close task details</value></data>
+  <data name="TaskDetailsUnsupported" xml:space="preserve"><value>Notes, Sprint, and Checklist are not supported by this read-only component.</value></data>
+  <data name="ColumnOrderUnavailable" xml:space="preserve"><value>Column order could not be restored or saved in this browser. You can still rearrange columns, but changes may be lost when the component reloads.</value></data>
+  <data name="EstimatedEffort" xml:space="preserve"><value>Estimated effort</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="EffortEstimateShort" xml:space="preserve"><value>EAC</value></data>
+  <data name="AdditionalDetails" xml:space="preserve"><value>Additional details</value></data>
 </root>

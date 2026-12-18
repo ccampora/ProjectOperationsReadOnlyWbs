@@ -25,6 +25,28 @@ const extraColumns = [
     { key: "ScheduleVariance", width: 180 }, { key: "BlockDelete", width: 144 }
 ] as const;
 type ExtraColumn = typeof extraColumns[number]["key"];
+const baseColumns = [
+    { key: "RowNumber", width: 55 }, { key: "TaskName", width: 350 }, { key: "QuickLook", width: 138 },
+    { key: "AssignedTo", width: 240 }, { key: "Start", width: 144 }, { key: "Finish", width: 144 },
+    { key: "Duration", width: 144 }, { key: "Effort", width: 144 }, { key: "DependsOn", width: 260 }
+] as const;
+type GridColumn = typeof baseColumns[number]["key"] | ExtraColumn;
+const defaultColumnOrder: GridColumn[] = [...baseColumns.map(column => column.key), ...extraColumns.map(column => column.key)];
+function readColumnOrder(storageKey?: string): { order: GridColumn[]; unavailable: boolean } {
+    if (!storageKey) return { order: defaultColumnOrder, unavailable: true };
+    try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === null) return { order: defaultColumnOrder, unavailable: false };
+        const saved: unknown = JSON.parse(stored);
+        if (!Array.isArray(saved) || !saved.every((key: unknown) => typeof key === "string")) {
+            throw new Error("Invalid column order");
+        }
+        const known = saved.filter((key: string): key is GridColumn => defaultColumnOrder.some(column => column === key));
+        return { order: Array.from(new Set([...known, ...defaultColumnOrder])), unavailable: false };
+    } catch {
+        return { order: defaultColumnOrder, unavailable: true };
+    }
+}
 function ColumnIcon({ column }: { column: ExtraColumn }): React.ReactElement {
     const path = column === "Priority" ? "M10 3h4l-1 12h-2z M11 19h2v2h-2z" :
         column === "Bucket" ? "M3 3h18v18H3z M11 3v18 M3 10h8 M11 15h10" :
@@ -52,8 +74,8 @@ function ViewIcon({ view }: { view: View }): React.ReactElement {
     </svg>;
 }
 
-export interface ViewProps { loader: ProjectLoader; api: ReadApi; projectId: string; t: Translate; format: Formatters; rtl: boolean; theme?: Partial<Theme> }
-export function WbsView({ loader, api, projectId, t, format, rtl, theme }: ViewProps): React.ReactElement {
+export interface ViewProps { loader: ProjectLoader; api: ReadApi; projectId: string; t: Translate; format: Formatters; rtl: boolean; theme?: Partial<Theme>; columnStorageKey?: string }
+export function WbsView({ loader, api, projectId, t, format, rtl, theme, columnStorageKey }: ViewProps): React.ReactElement {
     const [state, setState] = React.useState(loader.state);
     React.useEffect(() => {
         const unsubscribe = loader.subscribe(() => setState(loader.state));
@@ -66,17 +88,25 @@ export function WbsView({ loader, api, projectId, t, format, rtl, theme }: ViewP
             <p>{t(state.key)}</p>
             {state.key !== "ConfigureProject" && <Button onClick={() => { void loader.load(api, projectId); }}>{t("Retry")}</Button>}
         </div>}
-        {state.status === "ready" && <TaskTable data={state.data} t={t} format={format}
+        {state.status === "ready" && <TaskTable key={columnStorageKey} data={state.data} t={t} format={format} columnStorageKey={columnStorageKey}
             refresh={() => { void loader.load(api, projectId); }} />}
     </FluentProvider>;
 }
-interface TableProps { data: WbsData; t: Translate; format: Formatters; refresh: () => void }
-export function TaskTable({ data, t, format, refresh }: TableProps): React.ReactElement {
+interface TableProps { data: WbsData; t: Translate; format: Formatters; refresh: () => void; columnStorageKey?: string }
+export function TaskTable({ data, t, format, refresh, columnStorageKey }: TableProps): React.ReactElement {
     const forest = React.useMemo(() => buildForest(data.tasks), [data]);
     const maps = React.useMemo(() => displayMaps(data, forest, t, format.number), [data, forest, t, format]);
     const [search, setSearch] = React.useState("");
     const [view, setView] = React.useState<View>("grid");
     const [columns, setColumns] = React.useState<ExtraColumn[]>([]);
+    const [columnLayout, setColumnLayout] = React.useState(() => readColumnOrder(columnStorageKey));
+    const columnOrder = columnLayout.order;
+    const draggedColumn = React.useRef<GridColumn>();
+    const [columnAnnouncement, setColumnAnnouncement] = React.useState("");
+    const [selectedTaskId, setSelectedTaskId] = React.useState<string>();
+    const detailsHeading = React.useRef<HTMLHeadingElement>(null);
+    const detailsTrigger = React.useRef<HTMLButtonElement | null>(null);
+    React.useEffect(() => { if (selectedTaskId) detailsHeading.current?.focus(); }, [selectedTaskId]);
     const [timelineZoom, setTimelineZoom] = React.useState(7);
     const [timelineDate, setTimelineDate] = React.useState<{ day: number; sequence: number }>();
     const [filters, setFilters] = React.useState<TaskFilters>(emptyFilters);
@@ -100,6 +130,7 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
     }, [view]);
     const headingId = useId("wbs-heading");
     const tabsId = useId("wbs-views");
+    const columnHelpId = useId("wbs-column-help");
     const activeFilters = filterCount(filters);
     const revealing = !!search.trim() || activeFilters > 0;
     const matcher = React.useMemo(() => taskMatcher(data, forest, filters, format), [data, forest, filters, format]);
@@ -114,9 +145,30 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
         if (next.has(id)) next.delete(id); else next.add(id);
         setCollapsed(next);
     };
-    const headers = ["RowNumber", "TaskName", "QuickLook", "AssignedTo", "Start", "Finish", "Duration", "Effort", "DependsOn"];
-    const selectedColumns = extraColumns.filter(column => columns.includes(column.key));
-    const columnWidths = [55, 350, 138, 240, 144, 144, 144, 144, 260, ...selectedColumns.map(column => column.width), 170];
+    const allColumns = [...baseColumns, ...extraColumns];
+    const displayedColumns = columnOrder.filter(key => baseColumns.some(column => column.key === key) || columns.some(column => column === key));
+    const columnWidths = [...displayedColumns.map(key => allColumns.find(column => column.key === key)?.width ?? 144), 170];
+    const moveColumn = (source: GridColumn, target: GridColumn) => {
+        if (source === target) return;
+        const next = columnOrder.filter(key => key !== source);
+        next.splice(columnOrder.indexOf(target), 0, source);
+        let unavailable = !columnStorageKey;
+        if (columnStorageKey) {
+            try {
+                localStorage.setItem(columnStorageKey, JSON.stringify(next));
+            } catch {
+                unavailable = true;
+            }
+        }
+        setColumnLayout({ order: next, unavailable });
+        setColumnAnnouncement(t("ColumnMoved", t(source), displayedColumns.indexOf(target) + 1));
+    };
+    const closeDetails = () => {
+        setSelectedTaskId(undefined);
+        if (detailsTrigger.current?.isConnected) detailsTrigger.current.focus();
+        else viewport.current?.focus();
+    };
+    const selectedNode = forest.ordered.find(node => node.task.id === selectedTaskId);
     const columnCount = columnWidths.length;
     const missing = t("NotAvailable");
     const columnValue = (column: ExtraColumn, node: typeof forest.ordered[number]): string => {
@@ -148,9 +200,12 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
             case "BlockDelete": return task.blockDelete === undefined ? missing : t(task.blockDelete ? "Yes" : "No");
         }
     };
-    const warnings = Array.from(new Set([...data.warnings, ...forest.warnings, ...matcher.warnings]));
+    const detailField = (key: string, value: React.ReactNode, label = key): React.ReactElement =>
+        <div key={key}><dt aria-label={label === key ? undefined : t(key)}>{t(label)}</dt><dd>{value}</dd></div>;
+    const warnings = Array.from(new Set([...data.warnings, ...forest.warnings, ...matcher.warnings,
+        ...(columnLayout.unavailable ? ["ColumnOrderUnavailable"] : [])]));
     const hierarchical = view === "grid" || view === "timeline";
-    const changeView = (next: View) => { setView(next); resetScroll(); };
+    const changeView = (next: View) => { setView(next); setSelectedTaskId(undefined); resetScroll(); };
     const tabKeys = (event: React.KeyboardEvent, index: number) => {
         const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
         const next = event.key === "Home" ? 0 : event.key === "End" ? views.length - 1 :
@@ -178,7 +233,7 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
                 </button>)}
             </div>
             <Button appearance="subtle" className="wbs-filter-trigger" aria-expanded={filtersOpen} ref={filtersButton}
-                onClick={() => setFiltersOpen(!filtersOpen)}>
+                onClick={() => { setFiltersOpen(!filtersOpen); setSelectedTaskId(undefined); }}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z" fill="none" stroke="currentColor" /></svg>
                 {t("Filters")}{activeFilters + (search.trim() ? 1 : 0) > 0 ? ` (${activeFilters + (search.trim() ? 1 : 0)})` : ""}
             </Button>
@@ -219,9 +274,29 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
                 <table aria-label={t("Title")} aria-rowcount={visible.length + 1}
                     style={{ minWidth: columnWidths.reduce((sum, width) => sum + width, 0) }}>
                     <colgroup>{columnWidths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
-                    <thead><tr aria-rowindex={1}>{headers.map(key => <th key={key} scope="col">{t(key)}</th>)}
-                        {selectedColumns.map(column => <th key={column.key} scope="col"
-                            title={column.key === "ScheduleVariance" ? t("ScheduleVarianceNotice") : undefined}>{t(column.key)}</th>)}
+                    <thead><tr aria-rowindex={1}>{displayedColumns.map(key => <th key={key} scope="col"
+                        draggable onDragStart={event => {
+                            draggedColumn.current = key;
+                            event.dataTransfer.setData("text/plain", key);
+                            event.dataTransfer.effectAllowed = "move";
+                        }}
+                        onDragOver={event => { if (draggedColumn.current) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; } }}
+                        onDrop={event => {
+                            event.preventDefault();
+                            if (draggedColumn.current) moveColumn(draggedColumn.current, key);
+                            draggedColumn.current = undefined;
+                        }} onDragEnd={() => { draggedColumn.current = undefined; }}
+                        title={key === "ScheduleVariance" ? t("ScheduleVarianceNotice") : t("MoveColumnHelp")}>
+                        <button type="button" draggable className="wbs-column-handle" aria-label={t("MoveColumn", t(key))} aria-describedby={columnHelpId}
+                            onKeyDown={event => {
+                                const rtl = event.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
+                                const step = event.key === "ArrowRight" ? (rtl ? -1 : 1) : event.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+                                if (!event.altKey || !step) return;
+                                event.preventDefault();
+                                const target = displayedColumns[displayedColumns.indexOf(key) + step];
+                                if (target) moveColumn(key, target);
+                            }}>{t(key)}<span aria-hidden="true"> ⠿</span></button>
+                        </th>)}
                         <th className="wbs-column-add" scope="col">
                             <Menu checkedValues={{ columns }} positioning={{ position: "below", align: "end" }}
                                 onCheckedValueChange={(_, detail) => {
@@ -253,9 +328,9 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
                             const dependency = data.unavailable.has("Dependencies") ? t("DependenciesUnavailableShort") :
                                 maps.predecessors.get(task.id) ?? t("None");
                             const summary = task.summary || node.children.length > 0;
-                            return <tr key={task.id} aria-rowindex={range.start + i + 2} className={summary ? "wbs-summary" : ""}>
-                                <td className="wbs-row-number" title={`${t("Wbs")} ${node.wbs}`}>{node.position + 1}</td>
-                                <th scope="row" title={`${t("Wbs")} ${node.wbs} · ${task.description || task.name}`}>
+                            const cells: Record<string, React.ReactElement> = {
+                                RowNumber: <td className="wbs-row-number" title={`${t("Wbs")} ${node.wbs}`}>{node.position + 1}</td>,
+                                TaskName: <th scope="row" title={`${t("Wbs")} ${node.wbs} · ${task.description || task.name}`}>
                                     <div className="wbs-task" style={{ paddingInlineStart: Math.min(node.depth, 12) * 18 }}>
                                         <span className={task.progress !== undefined && task.progress >= 100 ? "wbs-completion wbs-complete" : "wbs-completion"}
                                             role="img" aria-label={task.progress === undefined ? missing : t("Percent", format.number(task.progress))}>
@@ -265,28 +340,39 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
                                             aria-expanded={expanded} aria-label={t(expanded ? "CollapseTask" : "ExpandTask", task.name || t("UnnamedTask"))}
                                             onClick={() => toggle(task.id)}><span aria-hidden="true" className={expanded ? "wbs-chevron wbs-chevron-open" : "wbs-chevron"} /></Button> : <span className="wbs-leaf" />}
                                         <span className="wbs-sr-only">{t("Wbs")} {node.wbs}. {t("Level", node.depth + 1)} </span>
-                                        <span className="wbs-task-name">{task.name || t("UnnamedTask")}</span>
+                                        <button type="button" className="wbs-task-name wbs-task-details-trigger"
+                                            aria-label={t("OpenTaskDetails", task.name || t("UnnamedTask"))}
+                                            aria-expanded={selectedTaskId === task.id}
+                                            onClick={event => {
+                                                detailsTrigger.current = event.currentTarget;
+                                                setSelectedTaskId(task.id);
+                                                setFiltersOpen(false);
+                                            }}>{task.name || t("UnnamedTask")}</button>
                                     </div>
-                                </th>
-                                <td title={task.progress === undefined ? missing : t("Percent", format.number(task.progress))}>
+                                </th>,
+                                QuickLook: <td title={task.progress === undefined ? missing : t("Percent", format.number(task.progress))}>
                                     {task.progress === undefined ? missing : <span className="wbs-progress">
                                         <span className="wbs-progress-track"><span style={{ width: `${Math.max(0, Math.min(100, task.progress))}%` }} /></span>
                                         <span>{t("Percent", format.number(Math.max(0, Math.min(100, task.progress))))}</span>
                                     </span>}
-                                </td>
-                                <td title={summary ? undefined : assignment}>{summary ? "" :
+                                </td>,
+                                AssignedTo: <td title={summary ? undefined : assignment}>{summary ? "" :
                                     <span className="wbs-assignee"><span className="wbs-avatar" aria-hidden="true">
                                         {assignment === t("Unassigned") ? "–" : assignment.trim().charAt(0).toLocaleUpperCase()}</span>
-                                        <span>{assignment}</span></span>}</td>
-                                <td>{displayDate(task.start, task.startFormatted, format.date, missing, t("DateFormatFailed"))}</td>
-                                <td>{displayDate(task.end, task.endFormatted, format.date, missing, t("DateFormatFailed"))}</td>
-                                <td>{task.duration === undefined ? missing : t(task.duration === 1 ? "OneDay" : "Days", format.number(task.duration))}</td>
-                                <td>{task.effort === undefined ? missing : t("Hours", format.number(task.effort))}</td>
-                                <td title={dependency}>{dependency}</td>
-                                {selectedColumns.map(column => {
+                                        <span>{assignment}</span></span>}</td>,
+                                Start: <td>{displayDate(task.start, task.startFormatted, format.date, missing, t("DateFormatFailed"))}</td>,
+                                Finish: <td>{displayDate(task.end, task.endFormatted, format.date, missing, t("DateFormatFailed"))}</td>,
+                                Duration: <td>{task.duration === undefined ? missing : t(task.duration === 1 ? "OneDay" : "Days", format.number(task.duration))}</td>,
+                                Effort: <td>{task.effort === undefined ? missing : t("Hours", format.number(task.effort))}</td>,
+                                DependsOn: <td title={dependency}>{dependency}</td>,
+                                ...Object.fromEntries(extraColumns.map(column => {
                                     const value = columnValue(column.key, node);
-                                    return <td key={column.key} title={value}>{value}</td>;
-                                })}
+                                    return [column.key, <td key={column.key} title={value}>{value}</td>];
+                                }))
+                            };
+                            return <tr key={task.id} aria-rowindex={range.start + i + 2}
+                                className={`${summary ? "wbs-summary" : ""}${selectedTaskId === task.id ? " wbs-selected-task" : ""}`}>
+                                {displayedColumns.map(key => React.cloneElement(cells[key], { key }))}
                                 <td aria-hidden="true" />
                             </tr>;
                         })}
@@ -298,6 +384,63 @@ export function TaskTable({ data, t, format, refresh }: TableProps): React.React
         </>}
         </div>
         </div>
+        <span className="wbs-sr-only" role="status" aria-live="polite">{columnAnnouncement}</span>
+        <span className="wbs-sr-only" id={columnHelpId}>{t("MoveColumnHelp")}</span>
+        {view === "grid" && selectedNode && <aside className="wbs-details-panel" aria-label={t("TaskDetails")}
+            onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); closeDetails(); } }}>
+            <div className="wbs-details-toolbar">
+                <span className="wbs-details-readonly" title={t("ReadOnlyNotice")}>{t("ReadOnly")}</span>
+                <Button appearance="subtle" size="small" aria-label={t("CloseTaskDetails")} onClick={closeDetails}>×</Button>
+            </div>
+            <div key={selectedNode.task.id} className="wbs-details-body">
+                <p className="wbs-details-parent">{(selectedNode.parent ? forest.nodes.get(selectedNode.parent)?.task.name ?? "" : data.project) || t("UnnamedProject")}</p>
+                <h2 ref={detailsHeading} tabIndex={-1}>{selectedNode.task.name || t("UnnamedTask")}</h2>
+                <dl className="wbs-details-meta">
+                    {detailField("AssignedTo", data.unavailable.has("Assignments") ? t("AssignmentsUnavailableShort") :
+                        maps.assignments.get(selectedNode.task.id) ?? t("Unassigned"))}
+                    {detailField("Labels", selectedNode.task.labels?.length ?
+                        <span className="wbs-details-labels">{selectedNode.task.labels.map((label, index) =>
+                            <span className="wbs-details-label" key={`${index}-${label}`}>{label}</span>)}</span> :
+                        columnValue("Labels", selectedNode))}
+                </dl>
+                <dl className="wbs-details-description">
+                    {detailField("Description", selectedNode.task.description || t("None"))}
+                </dl>
+                <dl className="wbs-details-fields">
+                    {detailField("Start", displayDate(selectedNode.task.start, selectedNode.task.startFormatted, format.date, missing, t("DateFormatFailed")))}
+                    {detailField("Finish", displayDate(selectedNode.task.end, selectedNode.task.endFormatted, format.date, missing, t("DateFormatFailed")))}
+                    {detailField("Duration", selectedNode.task.duration === undefined ? missing :
+                        t(selectedNode.task.duration === 1 ? "OneDay" : "Days", format.number(selectedNode.task.duration)))}
+                    {detailField("PercentComplete", columnValue("PercentComplete", selectedNode))}
+                    {detailField("ScheduleVariance", columnValue("ScheduleVariance", selectedNode))}
+                    {detailField("Effort", selectedNode.task.effort === undefined ? missing :
+                        t("Hours", format.number(selectedNode.task.effort)), "EstimatedEffort")}
+                    {detailField("Bucket", columnValue("Bucket", selectedNode))}
+                    {detailField("Priority", columnValue("Priority", selectedNode))}
+                </dl>
+                <details className="wbs-details-section" open>
+                    <summary>{t("Effort")}</summary>
+                    <dl className="wbs-details-fields wbs-details-effort">
+                        {detailField("EffortCompleted", columnValue("EffortCompleted", selectedNode), "Completed")}
+                        {detailField("EffortRemaining", columnValue("EffortRemaining", selectedNode), "Remaining")}
+                        {detailField("EffortEstimate", columnValue("EffortEstimate", selectedNode), "EffortEstimateShort")}
+                    </dl>
+                </details>
+                <details className="wbs-details-section" open>
+                    <summary>{t("DependsOn")}</summary>
+                    <p className="wbs-details-dependencies">{data.unavailable.has("Dependencies") ? t("DependenciesUnavailableShort") :
+                        maps.predecessors.get(selectedNode.task.id) ?? t("None")}</p>
+                </details>
+                <details className="wbs-details-section">
+                    <summary>{t("AdditionalDetails")}</summary>
+                    <dl className="wbs-details-fields">
+                        {detailField("OutlineNumber", selectedNode.wbs)}
+                        {(["Dependents", "Goal", "BlockDelete"] as const).map(key => detailField(key, columnValue(key, selectedNode)))}
+                    </dl>
+                </details>
+                <p className="wbs-details-notice">{t("TaskDetailsUnsupported")}</p>
+            </div>
+        </aside>}
         {filtersOpen && <TaskFilterPanel data={data} forest={forest} filters={filters}
             setFilters={value => { setFilters(value); resetScroll(); }} search={search}
             setSearch={value => { setSearch(value); resetScroll(); }} close={() => { setFiltersOpen(false); filtersButton.current?.focus(); }} t={t}

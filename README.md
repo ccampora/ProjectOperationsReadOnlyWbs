@@ -149,6 +149,30 @@ read-only presentation, not embedded native scheduling code or a pixel-identity 
   number, Effort completed, Effort remaining, Effort Estimate at Complete,
   Schedule variance, and Block delete. Selections persist across view switches,
   not across component reloads. No columns or schema are created in Dataverse.
+  Drag a column header onto another header to move it to that position; all data
+  columns, including Task Name and optional columns, can be moved. Add column
+  remains at the end. Keyboard users can focus a header and use Alt+Left/Right
+  (respecting RTL). Order persists across view switches and optional-column
+  removal/re-addition. Column order is saved in browser local storage, scoped to
+  the browser origin (normally the Dataverse environment), signed-in user ID, and
+  control identity. It is shared across projects and instances of this control,
+  survives reloads/browser restarts, and resets when browser data is cleared.
+  Only column identifiers are stored; optional-column visibility remains session-only.
+  Unknown/removed identifiers are ignored and new columns are appended automatically.
+  Storage failures or invalid saved data show a warning without blocking the grid.
+  This is best-effort, device/browser-specific persistence, not a secure or reliable
+  preference service: [Microsoft advises against web storage in PCF](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/code-components-best-practices#dont-use-windowlocalstorage-and-windowsessionstorage).
+  No task data is stored locally and no Dataverse writes are made.
+  Select a task name to open its read-only details pane: description, assignments,
+  dates, duration, progress, bucket, priority, labels, goals, effort values, and
+  dependencies use the same recorded data as the grid. The native-inspired layout
+  uses a parent breadcrumb and task heading, label chips, paired read-only schedule
+  fields, and expandable Effort, Depends on, and Additional details sections.
+  Additional details retains outline number, dependents, goals, and block-delete
+  values without crowding the main pane. EAC is the recorded estimate, not a
+  calculated sum of completed and remaining work. Escape or Close dismisses
+  the pane; switching views closes it. Notes, Sprint, and Checklist are explicitly
+  unsupported; no editing, extra retrieval, or native scheduling action is invoked.
 - **Board:** leaf-task cards in the project's actual bucket order, including empty
   buckets. Summary tasks are excluded to avoid displaying rollups as extra work.
 - **Timeline:** native-measured 359px resizable side grid, 40px rows, summary/leaf
@@ -243,7 +267,7 @@ no configuration records, flows, connection references, environment variables,
 new tables, or security roles. Existing Project Operations tables are external
 prerequisites. No first-party table is packaged as a full table root.
 
-Local validation: 57 automated tests, lint, type checking, production build, and
+Local validation includes automated tests, lint, type checking, production build, and
 managed/unmanaged package verification passed. Package checks cover control-only
 inventory, neutral identity, declared resources, ZIP integrity, and embedded
 environment endpoints/user-specific paths. These checks are safeguards, not proof
@@ -347,11 +371,11 @@ authoritative licensing confirmation before production use.
 
 - Native scheduling, editing, reordering, rescheduling, reassignment, and Planner
   functionality are deliberately absent.
-- Critical-path calculation, scheduling calendars, baselines, column reordering,
-  and persistent personal column settings are not implemented. Calendar navigation
+- Critical-path calculation, scheduling calendars, baselines,
+  and cross-device personal column settings are not implemented. Calendar navigation
   and stored critical-flag display are presentation only, not a scheduling engine.
-- Descriptions are searchable and shown as task tooltips, not a separate rich-text
-  description editor/pane. Deep hierarchy levels remain identified by WBS and
+- Descriptions are searchable and shown as task tooltips and plain text in the
+  read-only task-details pane, not a rich-text editor. Deep hierarchy levels remain identified by WBS and
   accessible level text; visual indentation is capped to preserve readable names.
 - The tab must be configured on each intended Project form. A shared form can
   appear in multiple apps.

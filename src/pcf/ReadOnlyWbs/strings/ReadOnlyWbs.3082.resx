@@ -669,4 +669,17 @@
   <data name="SF" xml:space="preserve">
     <value>SF</value>
   </data>
+  <data name="MoveColumnHelp" xml:space="preserve"><value>Arrastre para reordenar. Con el foco en el encabezado, use Alt+Flecha izquierda o Alt+Flecha derecha.</value></data>
+  <data name="MoveColumn" xml:space="preserve"><value>Mover columna: {0}</value></data>
+  <data name="ColumnMoved" xml:space="preserve"><value>{0} movida a la columna {1}.</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripci&#243;n</value></data>
+  <data name="TaskDetails" xml:space="preserve"><value>Detalles de la tarea</value></data>
+  <data name="OpenTaskDetails" xml:space="preserve"><value>Abrir detalles de {0}</value></data>
+  <data name="CloseTaskDetails" xml:space="preserve"><value>Cerrar detalles de la tarea</value></data>
+  <data name="TaskDetailsUnsupported" xml:space="preserve"><value>Notas, Sprint y Lista de comprobaci&#243;n no son compatibles con este componente de solo lectura.</value></data>
+  <data name="ColumnOrderUnavailable" xml:space="preserve"><value>No se pudo restaurar o guardar el orden de las columnas en este navegador. Puedes seguir reorganizando las columnas, pero los cambios pueden perderse cuando se vuelva a cargar el componente.</value></data>
+  <data name="EstimatedEffort" xml:space="preserve"><value>Esfuerzo estimado</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Restante</value></data>
+  <data name="EffortEstimateShort" xml:space="preserve"><value>EAC</value></data>
+  <data name="AdditionalDetails" xml:space="preserve"><value>Detalles adicionales</value></data>
 </root>

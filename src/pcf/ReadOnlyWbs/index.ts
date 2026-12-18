@@ -30,6 +30,8 @@ export class ReadOnlyWbs implements ComponentFramework.ReactControl<IInputs, IOu
             void this.loader.load(api, id);
         }
         const t = translator(key => context.resources.getString(key));
+        const userId = normalizeId(context.userSettings.userId ?? "");
+        const columnStorageKey = userId ? `Reusable.ProjectOperations.ReadOnlyWbs:columnOrder:v1:${userId}` : undefined;
         const formatting = context.formatting as UserDateFormatting;
         const format = {
             date: (value: Date) => formatting.formatDateShort(formatting.formatUTCDateTimeToUserDate(value, 1), false),
@@ -48,7 +50,7 @@ export class ReadOnlyWbs implements ComponentFramework.ReactControl<IInputs, IOu
             weekdays: context.userSettings.dateFormattingInfo?.abbreviatedDayNames
         };
         return React.createElement(WbsView, {
-            key: id, projectId: id, loader: this.loader, api, t, format, rtl: context.userSettings.isRTL,
+            key: `${id}:${userId ?? ""}`, projectId: id, loader: this.loader, api, t, format, rtl: context.userSettings.isRTL, columnStorageKey,
             theme: context.fluentDesignLanguage?.tokenTheme
         });
     }

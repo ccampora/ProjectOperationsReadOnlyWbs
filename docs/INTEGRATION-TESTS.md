@@ -42,6 +42,27 @@ progress, duration, or sequence conversion is present.
    the same date again, use Today, and use arrow keys/Enter. Zoom must not change.
 7. Close Filters and the calendar; focus returns to their triggers. Switch projects
    and compare task names/counts with independent project-scoped reads.
+8. In Grid, drag Start after Finish, move Task Name, and reorder an optional column.
+   Verify header, width, row values, and virtualized rows stay aligned. Repeat with
+   Alt+Left/Right on focused headers, including RTL. Remove/re-add an optional column
+   and switch views: ordering remains. Reload the component, reopen the browser,
+   and switch projects: the saved order returns for the same user and origin.
+   Verify another signed-in user in the same browser and a different environment
+   origin do not inherit that order. Clear browser storage: default order returns.
+   Block storage reads/writes or corrupt the saved JSON: the grid remains usable
+   with an explicit warning. Confirm stored values contain only column identifiers.
+9. Open task details with a task-name click or Enter. Compare values with the grid,
+   including zero, missing, and inaccessible related data. Verify plain-text
+   descriptions, parent breadcrumbs, summary tasks, long content, keyboard navigation, narrow layouts,
+   and native-style paired schedule fields. Expand/collapse Effort, Depends on,
+   and Additional details with both mouse and keyboard; check that EAC remains
+   the recorded estimate even when it differs from completed plus remaining work.
+   Verify all field values wrap without horizontal pane scrolling and that
+   Escape/Close returns focus. Scroll the grid while the pane is open; closing
+   still provides a valid focus target if the initiating row was virtualized away.
+10. Switch projects or refresh while details are open: old task details must not
+    appear in the new context. Verify no writable inputs, additional API calls,
+    or data changes are introduced by column moves or opening details.
 
 Run normal-app regression without resource overrides. Record preview checks
 separately from published-runtime checks.

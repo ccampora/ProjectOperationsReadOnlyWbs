@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="Reusable.ProjectOperations" constructor="ReadOnlyWbs" version="1.1.10" display-name-key="ControlName" description-key="ControlDescription" control-type="virtual">
+  <control namespace="Reusable.ProjectOperations" constructor="ReadOnlyWbs" version="1.1.12" display-name-key="ControlName" description-key="ControlDescription" control-type="virtual">
     <external-service-usage enabled="false" />
     <property name="projectId" display-name-key="ProjectId" description-key="ProjectIdDescription" of-type="SingleLine.Text" usage="input" required="true" />
     <property name="HostField" display-name-key="HostField" description-key="HostFieldDescription" of-type="SingleLine.Text" usage="bound" required="false" />
@@ -9,11 +9,11 @@
       <platform-library name="React" version="16.14.0" />
       <platform-library name="Fluent" version="9.46.2" />
       <css path="css/ReadOnlyWbs.css" order="1" />
-      <resx path="strings/ReadOnlyWbs.1033.resx" version="1.1.10" />
-      <resx path="strings/ReadOnlyWbs.1040.resx" version="1.1.10" />
-      <resx path="strings/ReadOnlyWbs.1046.resx" version="1.1.10" />
-      <resx path="strings/ReadOnlyWbs.2070.resx" version="1.1.10" />
-      <resx path="strings/ReadOnlyWbs.3082.resx" version="1.1.10" />
+      <resx path="strings/ReadOnlyWbs.1033.resx" version="1.1.12" />
+      <resx path="strings/ReadOnlyWbs.1040.resx" version="1.1.12" />
+      <resx path="strings/ReadOnlyWbs.1046.resx" version="1.1.12" />
+      <resx path="strings/ReadOnlyWbs.2070.resx" version="1.1.12" />
+      <resx path="strings/ReadOnlyWbs.3082.resx" version="1.1.12" />
     </resources>
     <feature-usage><uses-feature name="WebAPI" required="true" /></feature-usage>
   </control>

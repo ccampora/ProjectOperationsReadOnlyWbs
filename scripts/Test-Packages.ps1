@@ -40,7 +40,7 @@ $results = foreach ($package in $packages) {
         }
         [xml] $solution = Read-Entry 'solution.xml'
         $manifest = $solution.ImportExportXml.SolutionManifest
-        if ($manifest.UniqueName -ne 'ReadOnlyProjectWbs' -or $manifest.Version -ne '1.0.0.23') { throw 'Unexpected solution identity/version.' }
+        if ($manifest.UniqueName -ne 'ReadOnlyProjectWbs' -or $manifest.Version -ne '1.0.0.25') { throw 'Unexpected solution identity/version.' }
         if ($manifest.Publisher.UniqueName -ne 'ReusableComponents' -or $manifest.Publisher.CustomizationPrefix -ne 'rwbs' -or $manifest.Publisher.CustomizationOptionValuePrefix -ne '72701') { throw 'Unexpected reusable publisher identity.' }
         $kind = switch ([string]$manifest.Managed) {
             '0' { 'unmanaged' }
@@ -56,7 +56,7 @@ $results = foreach ($package in $packages) {
         if ($controlManifests.Count -ne 1) { throw 'Expected one packaged PCF manifest.' }
         [xml] $control = Read-Entry $controlManifests[0].FullName
         $definition = $control.manifest.control
-        if ($definition.namespace -ne 'Reusable.ProjectOperations' -or $definition.constructor -ne 'ReadOnlyWbs' -or $definition.'control-type' -ne 'virtual' -or $definition.version -ne '1.1.10') { throw 'Unexpected control identity/type/version.' }
+        if ($definition.namespace -ne 'Reusable.ProjectOperations' -or $definition.constructor -ne 'ReadOnlyWbs' -or $definition.'control-type' -ne 'virtual' -or $definition.version -ne '1.1.12') { throw 'Unexpected control identity/type/version.' }
         $fluent = @($definition.resources.'platform-library' | Where-Object { $_.name -eq 'Fluent' })
         if ($fluent.Count -ne 1 -or $fluent[0].version -ne '9.46.2') { throw 'Fluent version must match the verified target-supported platform library.' }
         if (-not @($definition.'feature-usage'.'uses-feature' | Where-Object { $_.name -eq 'WebAPI' -and $_.required -eq 'true' }).Count) { throw 'Required WebAPI feature is absent.' }
@@ -74,7 +74,7 @@ $results = foreach ($package in $packages) {
         $expectedLanguages = @('strings/ReadOnlyWbs.1033.resx', 'strings/ReadOnlyWbs.1040.resx', 'strings/ReadOnlyWbs.1046.resx', 'strings/ReadOnlyWbs.2070.resx', 'strings/ReadOnlyWbs.3082.resx') | Sort-Object
         if (Compare-Object $languages $expectedLanguages) { throw 'The packaged localization resources do not match the supported languages.' }
         $dependencies = @($manifest.MissingDependencies.MissingDependency | Where-Object { $_ })
-        $destination = Join-Path $OutputDirectory "ReadOnlyProjectWbs_1_0_0_23_$kind.zip"
+        $destination = Join-Path $OutputDirectory "ReadOnlyProjectWbs_1_0_0_25_$kind.zip"
         Copy-Item -LiteralPath $package.FullName -Destination $destination -Force
         [ordered]@{
             file = [IO.Path]::GetFileName($destination)
